@@ -126,13 +126,95 @@ function closeDrawer(){
   if(lastFocus && lastFocus.focus) lastFocus.focus({ preventScroll:true });
 }
 function initDrawers(){
-  $('openCustomize').addEventListener('click', ()=> openDrawer('drawer', 'overlay'));
-  $('openHelp').addEventListener('click', ()=> openDrawer('helpDrawer', 'helpOverlay'));
-  $('closeDrawer').addEventListener('click', closeDrawer);
   $('closeHelpDrawer').addEventListener('click', closeDrawer);
-  $('overlay').addEventListener('click', closeDrawer);
   $('helpOverlay').addEventListener('click', closeDrawer);
-  document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closeDrawer(); });
+  document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape'){ closeMenu(); closeDrawer(); } });
+}
+
+/* ---------------- Menú emergente (como en Mi Pizarra) ---------------- */
+function closeMenu(){
+  const pop = $('menuPop'), btn = $('menuBtn');
+  if(!pop.classList.contains('show')) return;
+  pop.classList.remove('show');
+  btn.classList.remove('on');
+  btn.setAttribute('aria-expanded', 'false');
+}
+function openMenu(){
+  const pop = $('menuPop'), btn = $('menuBtn');
+  const r = btn.getBoundingClientRect();
+  pop.style.top = (r.bottom + 10) + 'px';
+  pop.style.right = Math.max(12, window.innerWidth - r.right - 5) + 'px';
+  pop.style.maxHeight = (window.innerHeight - r.bottom - 22) + 'px';
+  pop.classList.add('show');
+  btn.classList.add('on');
+  btn.setAttribute('aria-expanded', 'true');
+  requestAnimationFrame(()=> pop.querySelector('.item').focus({ preventScroll:true }));
+}
+function initMenu(){
+  const pop = $('menuPop'), btn = $('menuBtn');
+  btn.addEventListener('click', ()=> pop.classList.contains('show') ? closeMenu() : openMenu());
+  document.addEventListener('pointerdown', (e)=>{
+    if(pop.classList.contains('show') && !pop.contains(e.target) && !btn.contains(e.target)) closeMenu();
+  });
+  window.addEventListener('resize', closeMenu);
+  const act = (id, fn)=> $(id).addEventListener('click', ()=>{ closeMenu(); fn(); });
+  act('mHelp', ()=> openDrawer('helpDrawer', 'helpOverlay'));
+  act('mNews', openHistory);
+  act('mShare', shareApp);
+  act('mInstall', installApp);
+}
+
+/* ---------------- Selectores visuales (fichas, muestras, segmentos) ----------------
+   Cada grupo con data-for maneja un input o select oculto, así el guardado,
+   la restauración y el render siguen funcionando igual. */
+const ERROR_NOTES = {
+  L: 'Recupera hasta el 7 % · código más simple',
+  M: 'Recupera hasta el 15 % · buena para casi todo',
+  Q: 'Recupera hasta el 25 % · resiste suciedad o daño',
+  H: 'Recupera hasta el 30 % · ideal si llevas logo'
+};
+function syncPickers(){
+  document.querySelectorAll('[data-for]').forEach(group=>{
+    const v = String($(group.dataset.for).value).toLowerCase();
+    let any = false;
+    group.querySelectorAll('[data-value]').forEach(b=>{
+      const on = b.dataset.value.toLowerCase() === v;
+      any = any || on;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+    const custom = group.querySelector('.sw-custom');
+    if(custom) custom.classList.toggle('on', !any);
+    if(!any){ const first = group.querySelector('[data-value]'); if(first) first.tabIndex = 0; }
+  });
+  const note = $('errorNote');
+  if(note) note.textContent = ERROR_NOTES[$('errorLevel').value] || '';
+}
+function initPickers(){
+  document.querySelectorAll('[data-for]').forEach(group=>{
+    const target = $(group.dataset.for);
+    const btns = [...group.querySelectorAll('[data-value]')];
+    const pick = (b)=>{
+      if(String(target.value).toLowerCase() !== b.dataset.value.toLowerCase()){
+        target.value = b.dataset.value;
+        target.dispatchEvent(new Event('input', { bubbles:true }));
+        target.dispatchEvent(new Event('change', { bubbles:true }));
+      }
+      syncPickers();
+    };
+    btns.forEach(b=> b.addEventListener('click', ()=> pick(b)));
+    // Flechas para moverse entre opciones, como un grupo de radio.
+    group.addEventListener('keydown', (e)=>{
+      if(!['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(e.key)) return;
+      const i = btns.indexOf(document.activeElement);
+      if(i < 0) return;
+      e.preventDefault();
+      const n = btns[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : btns.length - 1)) % btns.length];
+      n.focus(); pick(n);
+    });
+  });
+  syncPickers();
 }
 
 /* ---------------- Panel de estilo colapsable ---------------- */
@@ -521,6 +603,7 @@ function renderQR(){
   paintQR(canvas.getContext('2d'), size, opts, qr);
   $('qrCanvasWrap').classList.toggle('is-transparent', opts.transparent);
   $('sizeChip').textContent = `${size} × ${size}`;
+  syncPickers();
   updateWarning(opts, qr);
   saveDesign();
 }
@@ -749,7 +832,6 @@ function initStyleListeners(){
   $('downloadSvg').addEventListener('click', downloadSvg);
   $('copyPng').addEventListener('click', copyPng);
   $('shareQr').addEventListener('click', shareQr);
-  $('helpShare').addEventListener('click', ()=>{ closeDrawer(); shareApp(); });
 }
 
 /* ---------------- App instalable (PWA) ---------------- */
@@ -758,7 +840,7 @@ const isStandalone = ()=> matchMedia('(display-mode: standalone)').matches || na
 function refreshInstallUI(){
   const show = !isStandalone();
   $('installBtn').hidden = !(show && installEvt);
-  $('helpInstall').hidden = !show;
+  $('mInstall').hidden = !show;
 }
 window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); installEvt = e; refreshInstallUI(); });
 window.addEventListener('appinstalled', ()=>{ installEvt = null; refreshInstallUI(); showToast('Mi QR quedó instalada ✓'); });
@@ -786,7 +868,9 @@ const CHANGELOGS = [
   { v: '1.3.0', items: [
     ['📲', 'Instala Mi QR como app en tu computador, tablet o celular, y úsala aunque no tengas internet.'],
     ['✨', 'Aviso de novedades: cada vez que salga una versión nueva verás aquí qué cambió.'],
-    ['📤', 'Botón Compartir: envía tu QR por WhatsApp, correo o la app que quieras. Y desde Ayuda puedes compartir Mi QR con alguien.'],
+    ['📤', 'Botón Compartir: envía tu QR por WhatsApp, correo o la app que quieras. Desde el menú puedes compartir Mi QR con alguien.'],
+    ['🧭', 'Barra y menú nuevos, como en Mi Pizarra: modo oscuro, contraste, instalar y ayuda en un solo lugar.'],
+    ['🎛️', 'Personalización más fácil: formas con dibujo, colores listos para elegir y corrección de errores en un toque.'],
     ['🔷', 'Ícono nuevo para la app y la pestaña del navegador.']
   ] },
   { v: '1.2.0', items: [
@@ -851,11 +935,11 @@ function initWhatsNew(){
     $('wnToggle').setAttribute('aria-expanded', String(open)); setWnTitle(open);
   });
   $('wnClose').addEventListener('click', closeWhatsNew);
-  $('versionLink').addEventListener('click', openHistory);
-  $('helpNews').addEventListener('click', openHistory);
-  $('helpVersion').textContent = 'Versión ' + APP_VERSION;
+  $('newsBtn').addEventListener('click', ()=>{
+    const box = $('whatsNew');
+    if(!box.hidden && wn.history) closeWhatsNew(); else openHistory();
+  });
   $('installBtn').addEventListener('click', installApp);
-  $('helpInstall').addEventListener('click', ()=>{ closeDrawer(); installApp(); });
   refreshInstallUI();
 
   let seen = null, returning = false;
@@ -876,11 +960,13 @@ window.addEventListener('DOMContentLoaded', ()=>{
   initWhatsNew();
   initA11y();
   initDrawers();
+  initMenu();
   restoreDesign();
   initCollapse();
   initContentTabs();
   initLogo();
   initStyleListeners();
+  initPickers();
   syncAllRanges();
   designReady = true;
   renderQR();

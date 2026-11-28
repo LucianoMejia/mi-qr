@@ -721,8 +721,127 @@ function initStyleListeners(){
   $('copyPng').addEventListener('click', copyPng);
 }
 
+/* ---------------- App instalable (PWA) ---------------- */
+let installEvt = null;
+const isStandalone = ()=> matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+function refreshInstallUI(){
+  const show = !isStandalone();
+  $('installBtn').hidden = !(show && installEvt);
+  $('helpInstall').hidden = !show;
+}
+window.addEventListener('beforeinstallprompt', (e)=>{ e.preventDefault(); installEvt = e; refreshInstallUI(); });
+window.addEventListener('appinstalled', ()=>{ installEvt = null; refreshInstallUI(); showToast('Mi QR quedó instalada ✓'); });
+async function installApp(){
+  if(installEvt){
+    installEvt.prompt();
+    await installEvt.userChoice;
+    installEvt = null; refreshInstallUI();
+    return;
+  }
+  if(location.protocol === 'file:'){ showToast('Para instalarla abre la versión web: lucianomejia.github.io/mi-qr'); return; }
+  const ua = navigator.userAgent;
+  if(/iPhone|iPad|iPod/.test(ua)) showToast('En iPhone/iPad: botón Compartir → «Agregar a inicio»');
+  else if(/Firefox/.test(ua)) showToast('Firefox no instala apps web: abre esta página en Chrome o Edge');
+  else showToast('Usa el ícono de instalar en la barra de direcciones (⊕) o menú ⋮ → Instalar Mi QR');
+}
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load', ()=> navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+
+/* ---------------- Novedades: historial de versiones ----------------
+   Para publicar una versión nueva, agrega un bloque ARRIBA de la lista (no borres los anteriores).
+   Quien se haya saltado versiones verá todas las novedades que se perdió. */
+const CHANGELOGS = [
+  { v: '1.3.0', items: [
+    ['📲', 'Instala Mi QR como app en tu computador, tablet o celular, y úsala aunque no tengas internet.'],
+    ['✨', 'Aviso de novedades: cada vez que salga una versión nueva verás aquí qué cambió.'],
+    ['🔷', 'Ícono nuevo para la app y la pestaña del navegador.']
+  ] },
+  { v: '1.2.0', items: [
+    ['🔵', 'Un solo color de acento, el mismo azul de Mi Pizarra, en botones, interruptores y avisos.']
+  ] },
+  { v: '1.1.0', items: [
+    ['🍎', 'Rediseño completo: modo oscuro, vista previa fija al lado y hojas laterales al estilo iOS.'],
+    ['📶', 'Wi‑Fi con red oculta y contactos (vCard) que se leen bien, con tildes, eñes y emojis.'],
+    ['📋', 'Copia el QR directo al portapapeles; el SVG ahora incluye el logo.'],
+    ['⚠️', 'Te avisa si el QR tiene poco contraste, está invertido o el contenido es muy largo.'],
+    ['💾', 'Recuerda tu último diseño al recargar la página.']
+  ] }
+];
+const APP_VERSION = CHANGELOGS[0].v;
+const SEEN_KEY = 'mi_qr_version_vista';
+function cmpVer(a, b){
+  const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
+  for(let i = 0; i < 3; i++){ const d = (x[i] || 0) - (y[i] || 0); if(d) return d; }
+  return 0;
+}
+const wn = { timer: 0, versions: [], history: false };
+function fillWhatsNew(versions){
+  const list = $('wnList'); list.textContent = '';
+  const multi = versions.length > 1;
+  for(const ver of versions){
+    if(multi){ const h = document.createElement('li'); h.className = 'wn-ver'; h.textContent = `Versión ${ver.v}`; list.appendChild(h); }
+    for(const [e, t] of ver.items){
+      const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
+      a.className = 'e'; a.textContent = e; b.textContent = t; li.append(a, b); list.appendChild(li);
+    }
+  }
+}
+function setWnTitle(open){
+  const title = $('wnTitle'), vs = wn.versions;
+  title.textContent = wn.history ? 'Novedades de Mi QR' : '¡Mi QR se actualizó!';
+  const sm = document.createElement('small');
+  const label = wn.history ? `Versión actual ${APP_VERSION}` : vs.length > 1 ? `${vs.length} actualizaciones · hasta la ${APP_VERSION}` : `Versión ${APP_VERSION}`;
+  sm.textContent = open ? label : `${label} · ver novedades`;
+  title.appendChild(sm);
+}
+function showWhatsNew(versions, { history = false, open = false, since = '' } = {}){
+  const box = $('whatsNew');
+  wn.versions = versions; wn.history = history;
+  $('wnSub').textContent = history ? 'Historial de versiones' : versions.length > 1 ? `Lo que cambió desde tu versión ${since || versions[versions.length - 1].v}` : `Novedades de la versión ${APP_VERSION}`;
+  fillWhatsNew(versions);
+  box.classList.remove('leaving'); box.classList.toggle('open', open); box.hidden = false;
+  $('wnToggle').setAttribute('aria-expanded', String(open));
+  setWnTitle(open);
+  clearTimeout(wn.timer);
+  if(!open) wn.timer = setTimeout(()=>{ if(!box.classList.contains('open')) closeWhatsNew(); }, 20000);
+}
+function closeWhatsNew(){
+  clearTimeout(wn.timer);
+  const box = $('whatsNew'); box.classList.add('leaving');
+  setTimeout(()=>{ box.hidden = true; box.classList.remove('leaving', 'open'); }, 220);
+}
+function openHistory(){ closeDrawer(); showWhatsNew(CHANGELOGS, { history: true, open: true }); }
+function initWhatsNew(){
+  $('wnToggle').addEventListener('click', ()=>{
+    clearTimeout(wn.timer);
+    const open = $('whatsNew').classList.toggle('open');
+    $('wnToggle').setAttribute('aria-expanded', String(open)); setWnTitle(open);
+  });
+  $('wnClose').addEventListener('click', closeWhatsNew);
+  $('versionLink').addEventListener('click', openHistory);
+  $('helpNews').addEventListener('click', openHistory);
+  $('helpVersion').textContent = 'Versión ' + APP_VERSION;
+  $('installBtn').addEventListener('click', installApp);
+  $('helpInstall').addEventListener('click', ()=>{ closeDrawer(); installApp(); });
+  refreshInstallUI();
+
+  let seen = null, returning = false;
+  try{
+    seen = localStorage.getItem(SEEN_KEY);
+    returning = !!localStorage.getItem(DESIGN_KEY) || !!localStorage.getItem(A11Y_KEY);
+    localStorage.setItem(SEEN_KEY, APP_VERSION);
+  }catch(e){ return; }
+  if(seen === APP_VERSION) return;
+  if(!seen && !returning) return; // primera visita: no es una actualización
+  const missed = seen ? CHANGELOGS.filter(c => cmpVer(c.v, seen) > 0) : [CHANGELOGS[0]];
+  if(!missed.length) return;
+  setTimeout(()=> showWhatsNew(missed.slice(0, 6), { since: seen }), 600);
+}
+
 /* ---------------- Init ---------------- */
 window.addEventListener('DOMContentLoaded', ()=>{
+  initWhatsNew();
   initA11y();
   initDrawers();
   restoreDesign();

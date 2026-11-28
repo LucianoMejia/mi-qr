@@ -480,6 +480,8 @@ body.dark .seg-indicator{ background:#636366; }
 .preview-panel .actions{ display:grid; gap:8px; margin-top:16px; }
 .preview-panel .actions .primary{ width:100%; padding:13px 16px; font-weight:600; }
 .actions-row{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.actions-main{ display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; }
+.actions-main .ghost{ padding:13px 16px; }
 .actions-row .ghost{ width:100%; }
 .preview-panel .hint{ margin:14px 2px 0; text-align:center; }
 

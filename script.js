@@ -570,6 +570,35 @@ async function copyPng(){
   }
 }
 
+/* ---------------- Compartir ---------------- */
+const APP_URL = 'https://lucianomejia.github.io/mi-qr/';
+async function shareQr(){
+  if(!hasContent()) return;
+  renderQR();
+  const blob = await new Promise(res => $('qrCanvas').toBlob(res, 'image/png'));
+  if(!blob){ showToast('No se pudo generar la imagen'); return; }
+  const file = new File([blob], 'mi-qr.png', { type:'image/png' });
+  if(navigator.canShare && navigator.canShare({ files:[file] })){
+    try{
+      await navigator.share({ files:[file], title:'Mi código QR' });
+    }catch(e){
+      if(e && e.name !== 'AbortError') showToast('No se pudo compartir. Usa Descargar PNG.');
+    }
+    return;
+  }
+  // Sin menú de compartir (p. ej. Firefox de escritorio): lo copiamos.
+  await copyPng();
+}
+async function shareApp(){
+  const data = { title:'Mi QR', text:'Crea códigos QR gratis con tus colores y tu logo:', url:APP_URL };
+  if(navigator.share){
+    try{ await navigator.share(data); }catch(e){ if(e && e.name !== 'AbortError') showToast('No se pudo compartir'); }
+    return;
+  }
+  try{ await navigator.clipboard.writeText(APP_URL); showToast('Enlace copiado: ' + APP_URL.replace('https://', '')); }
+  catch(e){ showToast('Comparte este enlace: ' + APP_URL.replace('https://', '')); }
+}
+
 const fmt = (n)=> +n.toFixed(3);
 
 function buildSvg(){
@@ -719,6 +748,8 @@ function initStyleListeners(){
   $('downloadPng').addEventListener('click', downloadPng);
   $('downloadSvg').addEventListener('click', downloadSvg);
   $('copyPng').addEventListener('click', copyPng);
+  $('shareQr').addEventListener('click', shareQr);
+  $('helpShare').addEventListener('click', ()=>{ closeDrawer(); shareApp(); });
 }
 
 /* ---------------- App instalable (PWA) ---------------- */
@@ -755,6 +786,7 @@ const CHANGELOGS = [
   { v: '1.3.0', items: [
     ['📲', 'Instala Mi QR como app en tu computador, tablet o celular, y úsala aunque no tengas internet.'],
     ['✨', 'Aviso de novedades: cada vez que salga una versión nueva verás aquí qué cambió.'],
+    ['📤', 'Botón Compartir: envía tu QR por WhatsApp, correo o la app que quieras. Y desde Ayuda puedes compartir Mi QR con alguien.'],
     ['🔷', 'Ícono nuevo para la app y la pestaña del navegador.']
   ] },
   { v: '1.2.0', items: [

@@ -139,10 +139,16 @@
       </div>
       <p class="qr-warn" id="qrWarn" role="status" hidden></p>
       <div class="actions">
-        <button class="primary" id="downloadPng" type="button">
-          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
-          Descargar PNG
-        </button>
+        <div class="actions-main">
+          <button class="primary" id="downloadPng" type="button">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+            Descargar PNG
+          </button>
+          <button class="ghost" id="shareQr" type="button" aria-label="Compartir el QR">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a1 1 0 0 0-1-1h-1"/></svg>
+            Compartir
+          </button>
+        </div>
         <div class="actions-row">
           <button class="ghost" id="downloadSvg" type="button">Descargar SVG</button>
           <button class="ghost" id="copyPng" type="button">
@@ -366,12 +372,13 @@
     <li><h4 class="help-section-title">Elige el tipo de contenido</h4><p class="help-text">Enlace, texto libre, red Wi‑Fi o tarjeta de contacto (vCard). Completa los campos correspondientes.</p></li>
     <li><h4 class="help-section-title">Personaliza el estilo</h4><p class="help-text">Cambia la forma de los módulos, las esquinas, los colores, el tamaño y el margen. Todo se ve al instante en la vista previa.</p></li>
     <li><h4 class="help-section-title">Agrega tu logo (opcional)</h4><p class="help-text">Sube una imagen para el centro del QR. Al hacerlo, la corrección de errores pasa a «Máxima» para que el código siga siendo legible.</p></li>
-    <li><h4 class="help-section-title">Descarga o copia</h4><p class="help-text">PNG para redes e impresión, SVG para escalar sin perder calidad (incluye el logo), o «Copiar» para pegarlo directo en otra app.</p></li>
+    <li><h4 class="help-section-title">Descarga, copia o comparte</h4><p class="help-text">PNG para redes e impresión, SVG para escalar sin perder calidad (incluye el logo), «Copiar» para pegarlo directo en otra app o «Compartir» para enviarlo por WhatsApp, correo o la app que quieras.</p></li>
   </ol>
 
   <p class="group-title">App</p>
   <div class="group">
     <button class="group-row row-btn" id="helpInstall" type="button"><span class="row-label">Instalar Mi QR como app</span><span class="row-hint">Funciona sin internet</span></button>
+    <button class="group-row row-btn" id="helpShare" type="button"><span class="row-label">Compartir Mi QR</span><span class="row-hint">Envía el enlace a alguien</span></button>
     <button class="group-row row-btn" id="helpNews" type="button"><span class="row-label">Novedades</span><span class="row-hint" id="helpVersion"></span></button>
   </div>
 

@@ -160,7 +160,7 @@ function initMenu(){
   const act = (id, fn)=> $(id).addEventListener('click', ()=>{ closeMenu(); fn(); });
   act('mHelp', ()=> openDrawer('helpDrawer', 'helpOverlay'));
   act('mNews', openHistory);
-  act('mShare', shareApp);
+  $('shareAppBtn').addEventListener('click', shareApp);
   act('mInstall', installApp);
 }
 
@@ -865,6 +865,9 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
    Para publicar una versión nueva, agrega un bloque ARRIBA de la lista (no borres los anteriores).
    Quien se haya saltado versiones verá todas las novedades que se perdió. */
 const CHANGELOGS = [
+  { v: '1.3.1', items: [
+    ['📤', 'Compartir Mi QR ahora está a la vista en la barra de arriba, junto a Novedades: ya no tienes que abrir el menú.']
+  ] },
   { v: '1.3.0', items: [
     ['📲', 'Instala Mi QR como app en tu computador, tablet o celular, y úsala aunque no tengas internet.'],
     ['✨', 'Aviso de novedades: cada vez que salga una versión nueva verás aquí qué cambió.'],

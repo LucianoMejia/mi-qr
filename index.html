@@ -10,23 +10,24 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mi QR">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="logo.svg?v=1.3.0" type="image/svg+xml">
-<link rel="alternate icon" href="favicon.ico?v=1.3.0">
-<link rel="apple-touch-icon" href="icon-180.png?v=1.3.0">
+<link rel="icon" href="logo.svg?v=1.3.1" type="image/svg+xml">
+<link rel="alternate icon" href="favicon.ico?v=1.3.1">
+<link rel="apple-touch-icon" href="icon-180.png?v=1.3.1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Inter solo se usa como respaldo cuando el sistema no tiene SF Pro (Windows/Android). -->
 <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=1.3.0">
+<link rel="stylesheet" href="styles.css?v=1.3.1">
 </head>
 <body>
 <div id="errBanner" role="alert"></div>
 
 <nav class="topbar">
   <div class="topbar-inner">
-    <span class="topbar-title"><img src="logo.svg?v=1.3.0" alt="" class="topbar-logo">Mi QR</span>
+    <span class="topbar-title"><img src="logo.svg?v=1.3.1" alt="" class="topbar-logo">Mi QR</span>
     <div class="bar-actions" role="toolbar" aria-label="Opciones">
       <button class="ib" id="newsBtn" type="button" aria-label="Novedades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.5l-1.8-5L5 9.7l5.2-1.8z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/></svg><span class="ib-label">Novedades</span></button>
+      <button class="ib" id="shareAppBtn" type="button" aria-label="Compartir Mi QR"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a1 1 0 0 0-1-1h-1"/></svg><span class="ib-label">Compartir</span></button>
       <button class="ib" id="installBtn" type="button" aria-label="Instalar como app" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span class="ib-label">Instalar</span></button>
       <span class="sep" aria-hidden="true"></span>
       <button class="ib" id="menuBtn" type="button" aria-label="Menú" aria-haspopup="true" aria-expanded="false" aria-controls="menuPop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -38,7 +39,6 @@
   <h4>Mi QR</h4>
   <button class="item" id="mHelp" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.4"/><path d="M12 16.9v.1"/></svg><span>Cómo usar Mi QR</span></button>
   <button class="item" id="mNews" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 4.9L19 9.7l-5.2 1.8L12 16.5l-1.8-5L5 9.7l5.2-1.8z"/></svg><span>Novedades</span></button>
-  <button class="item" id="mShare" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M6 11H5a1 1 0 0 0-1 1v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a1 1 0 0 0-1-1h-1"/></svg><span>Compartir Mi QR</span></button>
   <button class="item" id="mInstall" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span>Instalar como app<small>Funciona sin internet</small></span></button>
   <hr>
   <h4>Apariencia</h4>
@@ -312,7 +312,7 @@
   </div>
 
   <footer class="site-footer">
-    <span class="credit">Hecho por <strong>José Luciano Mejía Arias</strong> · v1.3.0</span>
+    <span class="credit">Hecho por <strong>José Luciano Mejía Arias</strong> · v1.3.1</span>
     <div class="socials">
       <a href="https://instagram.com/lucianomejia17" target="_blank" rel="noopener">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
@@ -378,7 +378,7 @@
   </div></div>
 </div>
 
-<script src="vendor/qrcode.js?v=1.3.0" defer></script>
-<script src="script.js?v=1.3.0" defer></script>
+<script src="vendor/qrcode.js?v=1.3.1" defer></script>
+<script src="script.js?v=1.3.1" defer></script>
 </body>
 </html>

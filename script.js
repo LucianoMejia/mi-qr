@@ -1,6 +1,3 @@
-/* Colores de acento: variantes accesibles de la paleta del sistema de Apple
-   (contraste suficiente con texto blanco). */
-const ACCENTS = ["#0071E3","#248A3D","#5E5CE6","#C93400","#D30F45","#8944AB","#0071A4"];
 const A11Y_KEY = "mi_qr_a11y_v1";
 const DESIGN_KEY = "mi_qr_design_v1";
 const $ = (id)=> document.getElementById(id);
@@ -62,7 +59,7 @@ function writeJSON(key, value){
   try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){}
 }
 
-/* ---------------- Accesibilidad (tema, acento, contraste, movimiento) ---------------- */
+/* ---------------- Accesibilidad (tema, contraste, movimiento) ---------------- */
 function loadA11y(){ return readJSON(A11Y_KEY); }
 function saveA11y(state){ writeJSON(A11Y_KEY, state); }
 
@@ -81,33 +78,11 @@ function initA11y(){
   if(state.contrast) body.classList.add('high-contrast');
   if(state.motion) body.classList.add('reduce-motion');
   if(state.fontScale) document.documentElement.style.fontSize = (16 * state.fontScale) + 'px';
-  const accent = ACCENTS.includes(state.accent) ? state.accent : ACCENTS[0];
-  document.documentElement.style.setProperty('--accent', accent);
 
   $('darkToggle').checked = dark;
   $('contrastToggle').checked = !!state.contrast;
   $('motionToggle').checked = !!state.motion;
   $('fontScaleSelect').value = String(state.fontScale || 1);
-
-  const swatchWrap = $('swatches');
-  ACCENTS.forEach((color, i)=>{
-    const sw = document.createElement('button');
-    sw.type = 'button';
-    sw.className = 'swatch';
-    sw.style.background = color;
-    sw.setAttribute('aria-label', 'Color de acento ' + (i + 1));
-    sw.setAttribute('aria-pressed', String(accent === color));
-    if(accent === color) sw.classList.add('selected');
-    sw.addEventListener('click', ()=>{
-      document.documentElement.style.setProperty('--accent', color);
-      [...swatchWrap.children].forEach(c=>{ c.classList.remove('selected'); c.setAttribute('aria-pressed', 'false'); });
-      sw.classList.add('selected');
-      sw.setAttribute('aria-pressed', 'true');
-      const s = loadA11y(); s.accent = color; saveA11y(s);
-      syncAllRanges();
-    });
-    swatchWrap.appendChild(sw);
-  });
 
   $('darkToggle').addEventListener('change', (e)=>{
     body.classList.toggle('dark', e.target.checked);

@@ -1,5 +1,7 @@
 /* =====================================================================
-   Sistema visual estilo Apple
+   Sistema visual estilo Apple (tokens de Mi Pizarra)
+   - Un solo color de acento: azul #0071E3. El resto son grises del sistema;
+     el rojo (--danger) solo para errores.
    - Tipografía del sistema (SF Pro en Apple, Inter como respaldo).
    - Superficies agrupadas sin bordes, sombras suaves, materiales translúcidos.
    - Movimiento: curvas propias, < 300 ms en UI,
@@ -39,15 +41,13 @@ body{
   --fill-strong: rgba(118,118,128,.22);
   --material: rgba(250,250,252,.72);
   --material-strong: rgba(255,255,255,.82);
-  --success:#34C759;
   --danger:#E30000;
-  --warning-bg:#FFF4E0;
-  --warning-ink:#8A5300;
   --scrim: rgba(0,0,0,.28);
   --shadow: 0 1px 2px rgba(0,0,0,.04), 0 6px 20px -8px rgba(0,0,0,.08);
   --shadow-pop: 0 0 0 .5px rgba(0,0,0,.06), 0 18px 50px -12px rgba(0,0,0,.28);
   --focus: color-mix(in srgb, var(--accent) 38%, transparent);
   --accent-text: var(--accent);
+  --accent-fill: color-mix(in srgb, var(--accent) 14%, transparent);
 
   margin:0;
   min-height:100vh;
@@ -75,12 +75,10 @@ body.dark{
   --fill-strong: rgba(118,118,128,.36);
   --material: rgba(22,22,24,.72);
   --material-strong: rgba(44,44,46,.82);
-  --success:#30D158;
   --danger:#FF6961;
-  --warning-bg:#3A2A0F;
-  --warning-ink:#FFD60A;
   --scrim: rgba(0,0,0,.5);
   --accent-text: color-mix(in srgb, var(--accent) 62%, #fff);
+  --accent-fill: color-mix(in srgb, var(--accent) 30%, transparent);
   --shadow: none;
   --shadow-pop: 0 0 0 .5px rgba(255,255,255,.1), 0 18px 50px -12px rgba(0,0,0,.8);
   color-scheme:dark;
@@ -236,7 +234,7 @@ select.compact{ width:auto; min-height:34px; padding:6px 30px 6px 10px; font-siz
   box-shadow: 0 2px 6px rgba(0,0,0,.18), 0 0 0 .5px rgba(0,0,0,.04);
   transition: transform 250ms var(--ease-out), width 160ms var(--ease-out);
 }
-.switch input:checked + .slider{ background:var(--success); }
+.switch input:checked + .slider{ background:var(--accent); }
 .switch input:checked + .slider::before{ transform:translateX(18px); }
 .switch:active .slider::before{ width:28px; }
 .switch:active input:checked + .slider::before{ transform:translateX(14px); }
@@ -280,13 +278,6 @@ input[type="color"]::-webkit-color-swatch-wrapper{ padding:0; }
 input[type="color"]::-webkit-color-swatch{ border:0; border-radius:50%; }
 input[type="color"]::-moz-color-swatch{ border:0; border-radius:50%; }
 
-.swatches{ display:flex; gap:12px; flex-wrap:wrap; }
-.swatch{
-  width:28px; height:28px; border-radius:50%; cursor:pointer; border:0; padding:0;
-  transition: transform 160ms var(--ease-out), box-shadow 200ms var(--ease-out);
-}
-.swatch:active{ transform:scale(0.9); }
-.swatch.selected{ box-shadow:0 0 0 2px var(--panel), 0 0 0 4px var(--ink); }
 
 /* ---------- Capa de fondo + hoja lateral (inferior en móvil) ---------- */
 .overlay{
@@ -484,7 +475,7 @@ body.dark .seg-indicator{ background:#636366; }
 
 .qr-warn{
   margin:12px 0 0; padding:10px 12px; border-radius:12px;
-  background:var(--warning-bg); color:var(--warning-ink); font:500 13px/1.4 var(--font-ui);
+  background:var(--accent-fill); color:var(--accent-text); font:500 13px/1.4 var(--font-ui);
 }
 .preview-panel .actions{ display:grid; gap:8px; margin-top:16px; }
 .preview-panel .actions .primary{ width:100%; padding:13px 16px; font-weight:600; }
